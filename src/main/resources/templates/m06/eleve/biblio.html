@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1160px;margin:0 auto;">
+  <div style="margin-bottom:18px;">
+    <h1 style="margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em;">Bibliothèque</h1>
+    <p style="margin:5px 0 0;color:#6B7A71;font-size:14px;">Manuels, annales et romans · recherche plein texte · lecture hors ligne</p>
+  </div>
+  <div th:replace="~{m06/_catalogue :: grille(${vue}, ${base})}"></div>
+</div>
+</section>
+</body>
+</html>

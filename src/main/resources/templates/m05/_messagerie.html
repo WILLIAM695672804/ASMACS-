@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Bloc messagerie réutilisable : liste des conversations + conversation active -->
+<div th:fragment="bloc(vue, base, action, contacts)"
+     style="display:grid;grid-template-columns:300px 1fr;gap:16px;height:520px;">
+
+  <!-- ── Colonne conversations ── -->
+  <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <div style="padding:14px 16px;border-bottom:1px solid #F3EFE4;font-weight:700;font-size:14px;">Conversations</div>
+
+    <!-- Démarrer une nouvelle conversation -->
+    <form th:action="@{${base}}" method="get" style="padding:10px 12px;border-bottom:1px solid #F3EFE4;display:flex;gap:7px;">
+      <select name="conv" style="flex:1;min-width:0;border:1px solid #E4DFD1;border-radius:8px;padding:7px 9px;font-size:12px;background:#F4F1E9;color:#3A4A42;">
+        <option value="" disabled selected>Nouveau message…</option>
+        <option th:each="u : ${contacts}" th:value="${u.id}" th:text="${u.prenom + ' ' + u.nom}">Contact</option>
+      </select>
+      <button type="submit" style="background:#0F7B4F;color:#fff;border:none;border-radius:8px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer;">Ouvrir</button>
+    </form>
+
+    <div style="flex:1;overflow:auto;">
+      <a th:each="c : ${vue.conversations}" th:href="@{${base}(conv=${c.interlocuteurId})}"
+         th:style="'display:flex;align-items:center;gap:10px;padding:13px 16px;text-decoration:none;color:inherit;border-left:3px solid ' + (${c.actif} ? '#0F7B4F' : 'transparent') + ';' + (${c.actif} ? 'background:#F4F1E9;' : '')">
+        <span th:style="'width:36px;height:36px;border-radius:50%;background:' + ${c.couleur} + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;'" th:text="${c.initiales}">TP</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;" th:text="${c.nom}">Nom</div>
+          <div style="font-size:11.5px;color:#8D9A91;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" th:text="${c.apercu}">Dernier message…</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span style="font-size:10px;color:#8D9A91;" th:text="${c.heure}">9:12</span>
+          <span th:if="${c.nonLus > 0}" style="background:#C8102E;color:#fff;font-size:10px;font-weight:700;min-width:17px;text-align:center;padding:1px 5px;border-radius:20px;" th:text="${c.nonLus}">2</span>
+        </div>
+      </a>
+      <div th:if="${vue.aucuneConversation}" style="padding:24px 16px;text-align:center;color:#9BA89F;font-size:12.5px;">
+        Aucune conversation pour le moment.<br/>Choisissez un contact ci-dessus pour démarrer.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Panneau conversation active ── -->
+  <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;display:flex;flex-direction:column;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+
+    <div th:if="${vue.interlocuteurId == null}" style="flex:1;display:flex;align-items:center;justify-content:center;color:#9BA89F;font-size:14px;">
+      Sélectionnez une conversation pour afficher les messages.
+    </div>
+
+    <th:block th:if="${vue.interlocuteurId != null}">
+      <div style="padding:14px 18px;border-bottom:1px solid #F3EFE4;display:flex;align-items:center;gap:10px;">
+        <span th:style="'width:36px;height:36px;border-radius:50%;background:' + ${vue.interlocuteurCouleur} + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;'" th:text="${vue.interlocuteurInitiales}">TP</span>
+        <div>
+          <div style="font-weight:700;font-size:14px;" th:text="${vue.interlocuteurNom}">M. Talla Pascal</div>
+          <div style="font-size:11.5px;color:#0F7B4F;" th:text="${vue.interlocuteurSousTitre}">Parent</div>
+        </div>
+      </div>
+
+      <div class="asmacs-scroll" style="flex:1;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:#FBFAF6;">
+        <div th:each="m : ${vue.messages}"
+             th:style="${m.sortant}
+               ? 'align-self:flex-end;max-width:70%;background:#0F7B4F;color:#fff;border-radius:14px 14px 4px 14px;padding:11px 14px;font-size:13.5px;'
+               : 'align-self:flex-start;max-width:70%;background:#fff;border:1px solid #ECE7DA;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:13.5px;'">
+          <div th:text="${m.contenu}">Message</div>
+          <div th:style="'font-size:10px;margin-top:4px;text-align:right;' + (${m.sortant} ? 'color:rgba(255,255,255,.7);' : 'color:#9BA89F;')" th:text="${m.heure}">9:12</div>
+        </div>
+      </div>
+
+      <form th:action="@{${action}}" method="post"
+            style="padding:12px 16px;border-top:1px solid #F3EFE4;display:flex;align-items:center;gap:10px;">
+        <input type="hidden" name="destinataire" th:value="${vue.interlocuteurId}"/>
+        <input type="text" name="contenu" required autocomplete="off" placeholder="Écrire un message…"
+               style="flex:1;background:#F4F1E9;border:1px solid #E4DFD1;border-radius:10px;padding:11px 14px;font-size:13px;color:#15241C;"/>
+        <button type="submit" style="width:40px;height:40px;border:none;border-radius:10px;background:#0F7B4F;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4.5"></path><path d="M8 8l4-4 4 4"></path><path d="M5 15.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5"></path></svg>
+        </button>
+      </form>
+    </th:block>
+  </div>
+</div>
+
+</body>
+</html>

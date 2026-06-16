@@ -79,6 +79,30 @@ public class SecurityConfig {
                                 "DIRECTEUR"
                         )
 
+                        // M07 — E-learning
+                        .requestMatchers("/m07/admin/**")
+                        .hasAnyRole("ADMIN", "DIRECTEUR", "SECRETAIRE", "ENSEIGNANT")
+
+                        .requestMatchers("/m07/eleve/**")
+                        .hasAnyRole("ELEVE", "PARENT", "ENSEIGNANT", "ADMIN", "DIRECTEUR")
+
+                        // M06 — Bibliothèque numérique
+                        .requestMatchers("/m06/admin/**")
+                        .hasAnyRole("ADMIN", "DIRECTEUR", "SECRETAIRE", "ENSEIGNANT")
+
+                        .requestMatchers("/m06/eleve/**")
+                        .hasAnyRole("ELEVE", "PARENT", "ENSEIGNANT", "ADMIN", "DIRECTEUR")
+
+                        // M05 — Communication (messagerie + annonces)
+                        .requestMatchers("/m05/admin/**")
+                        .hasAnyRole("ADMIN", "DIRECTEUR", "SECRETAIRE")
+
+                        .requestMatchers("/m05/prof/**")
+                        .hasAnyRole("ENSEIGNANT", "ADMIN", "DIRECTEUR")
+
+                        .requestMatchers("/m05/parent/**")
+                        .hasAnyRole("PARENT", "ADMIN", "DIRECTEUR")
+
                         // M04 — Classes & emplois du temps
                         .requestMatchers("/m04/admin/**")
                         .hasAnyRole("ADMIN", "DIRECTEUR", "SECRETAIRE", "ENSEIGNANT")

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1240px;margin:0 auto;">
+  <div style="margin-bottom:20px;">
+    <h1 style="margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em;">Messagerie</h1>
+    <p style="margin:5px 0 0;color:#6B7A71;font-size:14px;">Échanges avec les parents, élèves et collègues</p>
+  </div>
+  <div th:replace="~{m05/_messagerie :: bloc(${vue}, ${base}, ${actionMessage}, ${contacts})}"></div>
+</div>
+</section>
+</body>
+</html>

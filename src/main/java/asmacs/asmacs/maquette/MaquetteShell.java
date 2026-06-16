@@ -75,13 +75,13 @@ public class MaquetteShell {
                             item("admin/grades", "Examens & notes", "clipboard", null, "/m03/admin/notes"),
                             item("admin/transport", "Transport scolaire", "bus", null, null))),
                     group("Ressources", List.of(
-                            item("admin/library", "Bibliothèque", "book", null, null),
-                            item("admin/elearning", "E-learning", "play", null, null))),
+                            item("admin/library", "Bibliothèque", "book", null, "/m06/admin/biblio"),
+                            item("admin/elearning", "E-learning", "play", null, "/m07/admin/cours"))),
                     group("Gestion", List.of(
                             item("admin/finance", "Finance & paiements", "wallet", null, null),
                             item("admin/hr", "RH & paie", "briefcase", null, null))),
                     group("Échanges", List.of(
-                            item("admin/comm", "Messagerie & alertes", "chat", null, null))),
+                            item("admin/comm", "Messagerie & alertes", "chat", null, "/m05/admin/comm"))),
                     group("Système", List.of(
                             item("admin/settings", "Paramètres", "gear", null, null))));
             case "teacher" -> List.of(
@@ -93,22 +93,22 @@ public class MaquetteShell {
                             item("teacher/attendance", "Présence (scan)", "scan", null, null),
                             item("teacher/logbook", "Cahier de texte", "book", null, null))),
                     group("Échanges", List.of(
-                            item("teacher/messages", "Messagerie", "chat", null, null))));
+                            item("teacher/messages", "Messagerie", "chat", null, "/m05/prof/messages"))));
             case "parent" -> List.of(
                     group("Suivi", List.of(
                             item("parent/dashboard", "Accueil", "home", null, null),
                             item("parent/child", "Scolarité de l’enfant", "cap", null, null))),
                     group("Services", List.of(
                             item("parent/payments", "Paiements", "wallet", null, null),
-                            item("parent/messages", "Messagerie & alertes", "chat", "2", null))));
+                            item("parent/messages", "Messagerie & alertes", "chat", "2", "/m05/parent/messages"))));
             case "student" -> List.of(
                     group("Mon espace", List.of(
                             item("student/dashboard", "Accueil", "home", null, null),
                             item("student/grades", "Mes notes & bulletin", "clipboard", null, "/m03/eleve/bulletin"),
                             item("student/timetable", "Emploi du temps", "calendar", null, "/m04/eleve/edt"))),
                     group("Apprendre", List.of(
-                            item("student/elearning", "E-learning", "play", null, null),
-                            item("student/library", "Bibliothèque", "book", null, null))));
+                            item("student/elearning", "E-learning", "play", null, "/m07/eleve/cours"),
+                            item("student/library", "Bibliothèque", "book", null, "/m06/eleve/biblio"))));
             default -> List.of();
         };
     }

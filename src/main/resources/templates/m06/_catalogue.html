@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Catalogue réutilisable : recherche OCR + filtres catégories + grille de ressources -->
+<div th:fragment="grille(vue, base)">
+
+  <!-- Message flash (téléchargement / ajout) -->
+  <div th:if="${flash}" style="background:#E7F1EB;border:1px solid #BFE0CC;color:#0B5C3B;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:600;margin-bottom:14px;" th:text="${flash}">OK</div>
+
+  <!-- Barre de recherche (OCR plein texte) -->
+  <form th:action="@{${base}}" method="get"
+        style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E4DFD1;border-radius:12px;padding:9px 12px;margin-bottom:14px;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D9A91" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"></path><path d="M20 20l-3.6-3.6"></path></svg>
+    <input type="hidden" name="cat" th:if="${vue.categorieActive != null}" th:value="${vue.categorieActive}"/>
+    <input type="text" name="q" th:value="${vue.motCle}" autocomplete="off"
+           placeholder="Rechercher dans le texte des documents (OCR) — ex. « théorème de Thalès »…"
+           style="flex:1;border:none;outline:none;font-size:14px;color:#15241C;background:transparent;"/>
+    <span style="background:#E7F1EB;color:#0F7B4F;font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;">OCR actif</span>
+    <button type="submit" style="background:#0F7B4F;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">Rechercher</button>
+  </form>
+
+  <!-- Filtres par catégorie -->
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+    <a th:href="@{${base}(q=${vue.motCle})}"
+       th:style="'font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:20px;text-decoration:none;border:1px solid #E4DFD1;' + (${vue.categorieActive == null} ? 'background:#0F7B4F;color:#fff;border-color:#0F7B4F;' : 'background:#fff;color:#3A4A42;')">
+      Toutes</a>
+    <a th:each="c : ${vue.categories}" th:href="@{${base}(q=${vue.motCle},cat=${c.id})}"
+       th:style="'font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:20px;text-decoration:none;border:1px solid #E4DFD1;' + (${c.actif} ? 'background:#0F7B4F;color:#fff;border-color:#0F7B4F;' : 'background:#fff;color:#3A4A42;')">
+      <span th:text="${c.nom}">Cat</span> <span th:text="'(' + ${c.nbDocuments} + ')'" style="opacity:.7;">(0)</span></a>
+  </div>
+
+  <!-- Bandeau résultats de recherche -->
+  <div th:if="${!#strings.isEmpty(vue.motCle)}" style="font-size:13px;color:#6B7A71;margin:10px 0 14px;">
+    <strong th:text="${vue.total}">0</strong> résultat(s) pour « <span th:text="${vue.motCle}">…</span> »
+    <span th:if="${vue.nbOcr > 0}" style="color:#0F7B4F;font-weight:600;"> · dont <span th:text="${vue.nbOcr}">0</span> via OCR plein texte</span>
+  </div>
+
+  <!-- Grille -->
+  <div th:if="${vue.total == 0}" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:40px;text-align:center;color:#9BA89F;font-size:14px;">
+    Aucune ressource ne correspond à votre recherche.
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+    <div th:each="d : ${vue.documents}" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);display:flex;flex-direction:column;">
+      <div th:style="'height:120px;background:' + ${d.couleur} + ';display:flex;align-items:center;justify-content:center;color:#fff;position:relative;'">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19.5H6.5A1.5 1.5 0 0 1 5 18z"></path><path d="M5 18a1.5 1.5 0 0 1 1.5-1.5H17"></path></svg>
+        <span th:if="${d.type}" style="position:absolute;top:9px;right:9px;background:rgba(255,255,255,.22);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;" th:text="${d.type}">Manuel</span>
+      </div>
+      <div style="padding:13px;display:flex;flex-direction:column;flex:1;">
+        <div style="font-weight:700;font-size:13.5px;line-height:1.25;" th:text="${d.titre}">Titre</div>
+        <div style="font-size:11.5px;color:#8D9A91;margin-top:3px;" th:text="${d.sousTitre}">Manuel · 248 p.</div>
+        <div th:if="${d.ocrSnippet}" style="margin-top:8px;background:#FBF6E6;border-left:3px solid #E0A911;border-radius:0 6px 6px 0;padding:6px 9px;font-size:11px;color:#7A5C08;line-height:1.4;">
+          <span style="font-weight:700;">OCR :</span> <span th:text="${d.ocrSnippet}">extrait…</span>
+        </div>
+        <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:11px;">
+          <span style="font-size:11px;color:#9BA89F;" th:text="${d.nbTelechargements} + ' téléch.'">0 téléch.</span>
+          <form th:action="@{|${base}/telecharger/${d.id}|}" method="post" style="margin:0;">
+            <button type="submit" style="display:flex;align-items:center;gap:5px;background:#F4F1E9;border:1px solid #E4DFD1;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;color:#0F7B4F;cursor:pointer;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"></path><path d="M8 11l4 4 4-4"></path><path d="M5 19h14"></path></svg>
+              Lire
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

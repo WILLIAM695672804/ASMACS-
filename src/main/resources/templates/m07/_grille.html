@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Grille de cours. lienBase non vide => cartes cliquables vers lienBase/{id} -->
+<div th:fragment="grille(cours, lienBase)" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+  <th:block th:each="c : ${cours}">
+    <a th:if="${lienBase != ''}" th:href="@{|${lienBase}/${c.id}|}" style="text-decoration:none;color:inherit;display:block;">
+      <div th:replace="~{m07/_grille :: carte(${c})}"></div>
+    </a>
+    <div th:if="${lienBase == ''}">
+      <div th:replace="~{m07/_grille :: carte(${c})}"></div>
+    </div>
+  </th:block>
+  <div th:if="${#lists.isEmpty(cours)}" style="grid-column:1 / 4;background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:36px;text-align:center;color:#9BA89F;font-size:14px;">
+    Aucun cours en ligne pour le moment.
+  </div>
+</div>
+
+<!-- Carte d'un cours -->
+<div th:fragment="carte(c)" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+  <div th:style="'height:96px;display:flex;align-items:center;justify-content:center;background:' + ${c.couleurBg} + ';color:' + ${c.couleurFg} + ';'">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 7-11 7z"></path></svg>
+  </div>
+  <div style="padding:15px;">
+    <div style="font-weight:700;font-size:14.5px;" th:text="${c.titre}">Matière · niveau</div>
+    <div style="font-size:12px;color:#8D9A91;margin:3px 0 12px;" th:text="${c.sousLigne}">24 leçons</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="flex:1;height:6px;border-radius:6px;background:#EEE9DC;overflow:hidden;">
+        <div th:style="'height:6px;border-radius:6px;background:#0F7B4F;width:' + ${c.progress} + '%;'"></div>
+      </div>
+      <span class="mono" style="font-size:11px;color:#6B7A71;font-weight:600;" th:text="${c.progress} + '%'">0%</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

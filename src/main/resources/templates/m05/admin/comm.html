@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1240px;margin:0 auto;">
+
+  <div style="margin-bottom:20px;">
+    <h1 style="margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em;">Messagerie &amp; alertes</h1>
+    <p style="margin:5px 0 0;color:#6B7A71;font-size:14px;">Fil d'annonces de l'établissement et messagerie interne</p>
+  </div>
+
+  <!-- ════════ Fil d'annonces ════════ -->
+  <div style="display:grid;grid-template-columns:360px 1fr;gap:16px;margin-bottom:24px;align-items:start;">
+
+    <!-- Composer une annonce -->
+    <form th:action="@{/m05/admin/comm/annonce}" method="post"
+          style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:18px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">Nouvelle annonce</div>
+      <input type="text" name="titre" required placeholder="Titre de l'annonce"
+             style="width:100%;border:1px solid #E4DFD1;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:9px;box-sizing:border-box;"/>
+      <textarea name="contenu" required rows="4" placeholder="Votre message à la communauté…"
+                style="width:100%;border:1px solid #E4DFD1;border-radius:9px;padding:10px 12px;font-size:13px;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+      <label style="display:flex;align-items:center;gap:7px;margin:11px 0;font-size:12.5px;color:#3A4A42;cursor:pointer;">
+        <input type="checkbox" name="epingle" value="true"/> Épingler en tête de fil
+      </label>
+      <button type="submit" style="width:100%;background:#0F7B4F;color:#fff;border:none;border-radius:9px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;">Publier l'annonce</button>
+    </form>
+
+    <!-- Liste des annonces -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div th:if="${#lists.isEmpty(fil)}" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:30px;text-align:center;color:#9BA89F;font-size:13px;">
+        Aucune annonce publiée pour l'instant.
+      </div>
+
+      <div th:each="p : ${fil}" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:18px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+        <div style="display:flex;align-items:center;gap:11px;margin-bottom:10px;">
+          <span th:style="'width:38px;height:38px;border-radius:50%;background:' + ${p.couleur} + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;'" th:text="${p.initiales}">EB</span>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:15px;font-weight:800;" th:text="${p.titre}">Titre</span>
+              <span th:if="${p.epingle}" style="background:#FBF1D5;color:#B5870A;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">📌 Épinglée</span>
+            </div>
+            <div style="font-size:11.5px;color:#8D9A91;" th:text="${p.auteurNom + ' · ' + p.date}">Auteur · date</div>
+          </div>
+        </div>
+        <p style="margin:0 0 12px;font-size:13.5px;color:#2A3A32;line-height:1.5;" th:text="${p.contenu}">Contenu…</p>
+
+        <!-- Commentaires -->
+        <div th:if="${p.nbCommentaires > 0}" style="border-top:1px solid #F3EFE4;padding-top:11px;display:flex;flex-direction:column;gap:9px;">
+          <div th:each="c : ${p.commentaires}" style="display:flex;gap:9px;">
+            <span th:style="'width:28px;height:28px;border-radius:50%;background:' + ${c.couleur} + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;'" th:text="${c.initiales}">JM</span>
+            <div style="flex:1;background:#F4F1E9;border-radius:10px;padding:8px 11px;">
+              <div style="font-size:11.5px;font-weight:700;color:#3A4A42;" th:text="${c.auteurNom + ' · ' + c.date}">Auteur · date</div>
+              <div style="font-size:12.5px;color:#2A3A32;margin-top:2px;" th:text="${c.contenu}">Commentaire</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ajouter un commentaire -->
+        <form th:action="@{/m05/admin/comm/commentaire}" method="post" style="display:flex;gap:7px;margin-top:11px;">
+          <input type="hidden" name="publication" th:value="${p.id}"/>
+          <input type="text" name="contenu" required autocomplete="off" placeholder="Commenter…"
+                 style="flex:1;border:1px solid #E4DFD1;border-radius:9px;padding:8px 11px;font-size:12.5px;"/>
+          <button type="submit" style="background:#F4F1E9;border:1px solid #E4DFD1;border-radius:9px;padding:0 13px;font-size:12.5px;font-weight:700;color:#3A4A42;cursor:pointer;">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ Messagerie ════════ -->
+  <div style="font-weight:800;font-size:16px;margin:6px 0 14px;">Messagerie interne</div>
+  <div th:replace="~{m05/_messagerie :: bloc(${vue}, ${base}, ${actionMessage}, ${contacts})}"></div>
+
+</div>
+</section>
+</body>
+</html>

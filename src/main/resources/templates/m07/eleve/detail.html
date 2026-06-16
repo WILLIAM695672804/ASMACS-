@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:900px;margin:0 auto;">
+
+  <a th:href="@{/m07/eleve/cours}" style="display:inline-flex;align-items:center;gap:6px;color:#6B7A71;font-size:13px;text-decoration:none;margin-bottom:14px;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg> Retour aux cours
+  </a>
+
+  <!-- En-tête cours -->
+  <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div th:style="'width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:' + ${cours.couleurBg} + ';color:' + ${cours.couleurFg} + ';flex-shrink:0;'">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 7-11 7z"></path></svg>
+      </div>
+      <div style="flex:1;">
+        <h1 style="margin:0;font-size:21px;font-weight:800;" th:text="${cours.matiere} + (${cours.niveau} != null ? ' · ' + ${cours.niveau} : '')">Matière</h1>
+        <p style="margin:4px 0 0;color:#6B7A71;font-size:13px;" th:text="${cours.enseignantNom != null ? cours.enseignantNom + ' · ' : ''} + ${cours.nbLecons} + ' leçons'">Enseignant · N leçons</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:16px;">
+      <div style="flex:1;height:8px;border-radius:8px;background:#EEE9DC;overflow:hidden;">
+        <div th:style="'height:8px;border-radius:8px;background:#0F7B4F;width:' + ${cours.progress} + '%;'"></div>
+      </div>
+      <span class="mono" style="font-size:13px;color:#0F7B4F;font-weight:700;" th:text="${cours.progress} + '%'">0%</span>
+      <span style="font-size:12px;color:#8D9A91;" th:text="'(' + ${cours.nbTerminees} + '/' + ${cours.nbLecons} + ')'">(0/0)</span>
+    </div>
+  </div>
+
+  <!-- Liste des leçons -->
+  <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <div th:each="l, it : ${cours.lecons}"
+         th:style="'display:flex;align-items:center;gap:14px;padding:13px 18px;' + (${!it.last} ? 'border-bottom:1px solid #F3EFE4;' : '')">
+      <span th:style="'width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;' + (${l.terminee} ? 'background:#0F7B4F;color:#fff;' : 'background:#F4F1E9;color:#8D9A91;border:1px solid #E4DFD1;')">
+        <svg th:if="${l.terminee}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.5 4.5L19 7"></path></svg>
+        <span th:unless="${l.terminee}" th:text="${l.ordre}">1</span>
+      </span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13.5px;font-weight:600;color:#15241C;" th:text="${l.titre}">Titre de la leçon</div>
+        <div style="font-size:11.5px;color:#8D9A91;margin-top:2px;">
+          <span th:text="${l.type}">VIDEO</span><span th:if="${l.dureeMin != null}" th:text="' · ' + ${l.dureeMin} + ' min'"> · 15 min</span>
+        </div>
+      </div>
+      <form th:action="@{|/m07/eleve/lecon/${l.id}|}" method="post" style="margin:0;">
+        <button type="submit"
+                th:style="'border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;' + (${l.terminee} ? 'background:#F4F1E9;color:#6B7A71;border:1px solid #E4DFD1;' : 'background:#0F7B4F;color:#fff;')"
+                th:text="${l.terminee} ? 'Terminée ✓' : 'Marquer terminée'">Action</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+</section>
+</body>
+</html>

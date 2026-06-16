@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1240px;margin:0 auto;">
+
+  <div style="display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;">
+    <div>
+      <h1 style="margin:0;font-size:23px;font-weight:800;letter-spacing:-.01em;">E-learning</h1>
+      <p style="margin:5px 0 0;color:#6B7A71;font-size:14px;">
+        <strong th:text="${#lists.size(cours)}">0</strong> cours en ligne · vidéos, quiz · suivi de progression moyenne
+      </p>
+    </div>
+    <div style="margin-left:auto;"><a href="#creer" style="display:inline-block;background:#0F7B4F;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;text-decoration:none;">+ Créer un cours</a></div>
+  </div>
+
+  <div th:if="${flash}" style="background:#E7F1EB;border:1px solid #BFE0CC;color:#0B5C3B;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:600;margin-bottom:14px;" th:text="${flash}">OK</div>
+
+  <div th:replace="~{m07/_grille :: grille(${cours}, '')}"></div>
+
+  <!-- Création d'un cours -->
+  <div id="creer" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:20px;margin-top:24px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <div style="font-weight:800;font-size:16px;margin-bottom:14px;">Créer un cours en ligne</div>
+    <form th:action="@{/m07/admin/cours/creer}" method="post" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;">
+      <label style="font-size:12px;font-weight:600;color:#3A4A42;">Matière*
+        <input type="text" name="matiere" required style="width:100%;margin-top:4px;border:1px solid #E4DFD1;border-radius:9px;padding:9px 11px;font-size:13px;box-sizing:border-box;"/>
+      </label>
+      <label style="font-size:12px;font-weight:600;color:#3A4A42;">Niveau
+        <input type="text" name="niveau" placeholder="ex. 3ᵉ, Tle D…" style="width:100%;margin-top:4px;border:1px solid #E4DFD1;border-radius:9px;padding:9px 11px;font-size:13px;box-sizing:border-box;"/>
+      </label>
+      <label style="font-size:12px;font-weight:600;color:#3A4A42;">Enseignant
+        <input type="text" name="enseignantNom" style="width:100%;margin-top:4px;border:1px solid #E4DFD1;border-radius:9px;padding:9px 11px;font-size:13px;box-sizing:border-box;"/>
+      </label>
+      <label style="grid-column:1 / 4;font-size:12px;font-weight:600;color:#3A4A42;">Description
+        <textarea name="description" rows="2" style="width:100%;margin-top:4px;border:1px solid #E4DFD1;border-radius:9px;padding:9px 11px;font-size:13px;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+      </label>
+      <button type="submit" style="grid-column:1 / 4;justify-self:start;background:#0F7B4F;color:#fff;border:none;border-radius:9px;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;">Créer le cours</button>
+    </form>
+  </div>
+
+</div>
+</section>
+</body>
+</html>
