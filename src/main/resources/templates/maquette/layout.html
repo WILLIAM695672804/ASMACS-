@@ -87,8 +87,9 @@
   <div th:fragment="topbar(activeRole)"
        style="height:46px;background:#0C1F16;display:flex;align-items:center;gap:16px;padding:0 18px;position:sticky;top:0;z-index:60;">
     <div style="display:flex;align-items:center;gap:9px;">
-      <div style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#0F7B4F 30%,#E0A911 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset;"></div>
-      <span style="font-weight:800;letter-spacing:.04em;color:#fff;font-size:14.5px;">ASMACS</span>
+      <span style="display:flex;align-items:center;background:#fff;border-radius:8px;padding:3px 9px;">
+        <img th:src="@{/images/asmacs-logo.jpeg}" src="/images/asmacs-logo.jpeg" alt="ASMACS" style="height:26px;width:auto;display:block;"/>
+      </span>
       <span style="font-size:10px;color:#8AA093;border:1px solid #294035;padding:2px 7px;border-radius:20px;letter-spacing:.1em;text-transform:uppercase;">Maquette</span>
     </div>
     <div style="display:flex;gap:3px;margin-left:6px;">

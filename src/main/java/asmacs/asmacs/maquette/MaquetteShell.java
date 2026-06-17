@@ -69,9 +69,9 @@ public class MaquetteShell {
                     group("Scolarité", List.of(
                             item("admin/students", "Élèves & inscriptions", "users", null, null),
                             item("admin/timetable", "Classes & emplois du temps", "calendar", null, "/m04/admin/edt"),
-                            item("admin/admission", "Admission en ligne", "inbox", null, null))),
+                            item("admin/admission", "Admission en ligne", "inbox", null, "/m01"))),
                     group("Vie scolaire", List.of(
-                            item("admin/attendance", "Présence 4.0", "shield", "14", null),
+                            item("admin/attendance", "Présence 4.0", "shield", "14", "/m02"),
                             item("admin/grades", "Examens & notes", "clipboard", null, "/m03/admin/notes"),
                             item("admin/transport", "Transport scolaire", "bus", null, null))),
                     group("Ressources", List.of(
@@ -90,7 +90,7 @@ public class MaquetteShell {
                             item("teacher/classes", "Mes classes", "users", null, null))),
                     group("Pédagogie", List.of(
                             item("teacher/grades", "Saisie des notes", "clipboard", null, "/m03/prof/notes"),
-                            item("teacher/attendance", "Présence (scan)", "scan", null, null),
+                            item("teacher/attendance", "Présence (scan)", "scan", null, "/m02/prof"),
                             item("teacher/logbook", "Cahier de texte", "book", null, null))),
                     group("Échanges", List.of(
                             item("teacher/messages", "Messagerie", "chat", null, "/m05/prof/messages"))));

@@ -1,55 +1,57 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Séances - ASMACS</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-</head>
-<body class="bg-slate-50 text-slate-950">
-<main class="mx-auto max-w-7xl px-6 py-8">
-  <div class="flex items-center justify-between">
-    <div><p class="text-xs font-semibold uppercase text-blue-700">M02 Présences</p><h1 class="text-3xl font-bold">Liste des séances</h1></div>
-    <a class="rounded border px-3 py-2 hover:bg-slate-100" href="/m02">Dashboard</a>
-  </div>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1240px;margin:0 auto;">
 
-  <form class="mt-6 grid gap-3 rounded-lg border bg-white p-4 shadow-sm md:grid-cols-5" method="get" action="/m02/liste">
-    <input class="rounded border-slate-300" type="date" name="date" th:value="${date}">
-    <select class="rounded border-slate-300" name="classeId">
+  <!-- Filtres -->
+  <form method="get" action="/m02/liste" style="display:flex;flex-wrap:wrap;gap:10px;background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:14px;margin-bottom:18px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <select name="classeId" style="border:1px solid #E4DFD1;border-radius:9px;padding:10px 12px;font-size:13px;background:#fff;">
       <option value="">Toutes les classes</option>
       <option th:each="classe : ${classes}" th:value="${classe.id}" th:selected="${classeId == classe.id}" th:text="${classe.nom}">Classe</option>
     </select>
-    <select class="rounded border-slate-300" name="enseignantId">
+    <select name="enseignantId" style="border:1px solid #E4DFD1;border-radius:9px;padding:10px 12px;font-size:13px;background:#fff;">
       <option value="">Tous les enseignants</option>
       <option th:each="ens : ${enseignants}" th:value="${ens.id}" th:selected="${enseignantId == ens.id}" th:text="${ens.nom + ' ' + ens.prenom}">Enseignant</option>
     </select>
-    <select class="rounded border-slate-300" name="statut">
-      <option value="">Tous les statuts</option>
-      <option value="PLANIFIEE" th:selected="${statut == 'PLANIFIEE'}">Planifiée</option>
-      <option value="EN_COURS" th:selected="${statut == 'EN_COURS'}">En cours</option>
-      <option value="TERMINEE" th:selected="${statut == 'TERMINEE'}">Terminée</option>
-    </select>
-    <button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white">Filtrer</button>
+    <input type="date" name="date" th:value="${date}" style="border:1px solid #E4DFD1;border-radius:9px;padding:10px 12px;font-size:13px;"/>
+    <button type="submit" style="background:#0F7B4F;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;">Filtrer</button>
   </form>
 
-  <section class="mt-6 rounded-lg border bg-white shadow-sm">
-    <table class="w-full text-left text-sm">
-      <thead class="bg-slate-100 text-xs uppercase text-slate-600">
-      <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Classe</th><th class="px-4 py-3">Matière</th><th class="px-4 py-3">Présence</th><th class="px-4 py-3">Statut</th><th class="px-4 py-3 text-right">Action</th></tr>
+  <!-- Séances -->
+  <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+    <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+      <thead>
+        <tr style="background:#F4F1E9;text-align:left;color:#566B5F;font-size:11px;text-transform:uppercase;letter-spacing:.04em;">
+          <th style="padding:12px 16px;">Date</th>
+          <th style="padding:12px 16px;">Matière</th>
+          <th style="padding:12px 16px;">Classe</th>
+          <th style="padding:12px 16px;">Présence</th>
+          <th style="padding:12px 16px;">Statut</th>
+          <th style="padding:12px 16px;text-align:right;">Action</th>
+        </tr>
       </thead>
-      <tbody class="divide-y">
-      <tr th:if="${#lists.isEmpty(seances)}"><td colspan="6" class="px-4 py-8 text-center text-slate-500">Aucune séance trouvée.</td></tr>
-      <tr th:each="s : ${seances}" class="hover:bg-slate-50">
-        <td class="px-4 py-3" th:text="${s.dateSeance}">Date</td>
-        <td class="px-4 py-3" th:text="${s.classeNom ?: '-'}">Classe</td>
-        <td class="px-4 py-3" th:text="${s.matiereNom ?: '-'}">Matière</td>
-        <td class="px-4 py-3" th:text="${s.nbPresents + '/' + s.nbTotal + ' (' + s.tauxPresence + '%)'}">0/0</td>
-        <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold" th:text="${s.statut}">STATUT</span></td>
-        <td class="px-4 py-3 text-right"><a class="rounded border px-3 py-1.5 hover:bg-slate-100" th:href="@{/m02/seance/{id}(id=${s.id})}">Détail</a></td>
-      </tr>
+      <tbody>
+        <tr th:if="${#lists.isEmpty(seances)}"><td colspan="6" style="padding:30px;text-align:center;color:#9BA89F;">Aucune séance trouvée.</td></tr>
+        <tr th:each="s : ${seances}" style="border-top:1px solid #F3EFE4;">
+          <td style="padding:12px 16px;color:#3A4A42;" th:text="${s.dateSeance}">date</td>
+          <td style="padding:12px 16px;font-weight:700;color:#15241C;" th:text="${s.matiereNom ?: '—'}">Matière</td>
+          <td style="padding:12px 16px;color:#3A4A42;" th:text="${s.classeNom ?: '—'}">Classe</td>
+          <td style="padding:12px 16px;color:#3A4A42;" th:text="${s.nbPresents + '/' + s.nbTotal + ' (' + s.tauxPresence + '%)'}">0/0</td>
+          <td style="padding:12px 16px;">
+            <span th:with="bg=${s.statut == 'EN_COURS'} ? '#E7F1EB' : (${s.statut == 'PLANIFIEE'} ? '#FBF1D5' : '#E6F0F4'),fg=${s.statut == 'EN_COURS'} ? '#0B5C3B' : (${s.statut == 'PLANIFIEE'} ? '#B5870A' : '#2A7AA0')"
+                  th:style="'background:' + ${bg} + ';color:' + ${fg} + ';font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;'"
+                  th:text="${s.statut}">STATUT</span>
+          </td>
+          <td style="padding:12px 16px;text-align:right;">
+            <a th:href="@{/m02/seance/{id}(id=${s.id})}" style="background:#F4F1E9;border:1px solid #E4DFD1;border-radius:8px;padding:6px 13px;font-size:12.5px;font-weight:700;color:#0F7B4F;text-decoration:none;">Ouvrir</a>
+          </td>
+        </tr>
       </tbody>
     </table>
-  </section>
-</main>
+  </div>
+
+</div>
+</section>
 </body>
 </html>

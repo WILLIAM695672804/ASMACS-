@@ -3,6 +3,7 @@ package asmacs.asmacs.m01.controller;
 import asmacs.asmacs.core.repository.ClasseScolaireRepository;
 import asmacs.asmacs.m01.dto.CandidatureDTO;
 import asmacs.asmacs.m01.service.AdmissionService;
+import asmacs.asmacs.maquette.MaquetteShell;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -20,6 +21,7 @@ public class AdmissionAdminController {
 
     private final AdmissionService         admissionService;
     private final ClasseScolaireRepository classeRepo;
+    private final MaquetteShell            shell;
 
     // GET /m01 → liste candidatures
     @GetMapping
@@ -48,6 +50,7 @@ public class AdmissionAdminController {
         model.addAttribute("nbPaiement",    admissionService.countByStatut("PAIEMENT_ATTENTE"));
         model.addAttribute("nbTest",        admissionService.countByStatut("TEST_EFFECTUE"));
 
+        shell.apply(model, "admin", "admin/admission");
         return "m01/admin/liste";
     }
 
@@ -58,6 +61,7 @@ public class AdmissionAdminController {
                 admissionService.getById(id));
         model.addAttribute("classes",
                 classeRepo.findAll());
+        shell.apply(model, "admin", "admin/admission");
         return "m01/admin/detail";
     }
 
@@ -66,6 +70,7 @@ public class AdmissionAdminController {
     public String classement(Model model) {
         model.addAttribute("candidatures",
                 admissionService.getClassement());
+        shell.apply(model, "admin", "admin/admission");
         return "m01/admin/classement";
     }
 

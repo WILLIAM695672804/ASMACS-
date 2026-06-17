@@ -1,90 +1,77 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Présence anti-fraude - ASMACS</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
-</head>
-<body class="bg-slate-950 text-slate-100">
-<main class="min-h-screen">
-  <header class="border-b border-slate-800 bg-slate-900">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-wide text-cyan-300">M02 Présence 4.0</p>
-        <h1 class="text-2xl font-bold">Console anti-fraude</h1>
-      </div>
-      <nav class="flex gap-2 text-sm">
-        <a class="rounded border border-slate-700 px-3 py-2 hover:bg-slate-800" href="/m02/liste">Séances</a>
-        <a class="rounded border border-slate-700 px-3 py-2 hover:bg-slate-800" href="/m02/fraudes">Fraudes</a>
-        <a class="rounded bg-cyan-500 px-3 py-2 font-semibold text-slate-950" href="/m02/rapports">Rapports</a>
-      </nav>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1240px;margin:0 auto;">
+
+  <div th:if="${succes}" style="background:#E7F1EB;border:1px solid #BFE0CC;color:#0B5C3B;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:600;margin-bottom:14px;" th:text="${succes}">OK</div>
+  <div th:if="${erreur}" style="background:#FAE5E9;border:1px solid #F1C2CB;color:#8E0B20;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:600;margin-bottom:14px;" th:text="${erreur}">Erreur</div>
+
+  <div style="display:flex;gap:9px;margin-bottom:18px;">
+    <a th:href="@{/m02/liste}" style="background:#fff;border:1px solid #E4DFD1;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:700;color:#3A4A42;text-decoration:none;">Liste des présences</a>
+    <a th:href="@{/m02/fraudes}" style="background:#fff;border:1px solid #E4DFD1;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:700;color:#C8102E;text-decoration:none;">Alertes fraude</a>
+    <a th:href="@{/m02/rapports}" style="background:#0F7B4F;color:#fff;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:700;text-decoration:none;">Rapports</a>
+  </div>
+
+  <!-- KPI -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:16px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="font-size:12px;color:#8D9A91;font-weight:600;">Présents aujourd'hui</div>
+      <div style="font-size:28px;font-weight:800;margin-top:4px;color:#0F7B4F;" th:text="${nbPresents ?: 0}">0</div>
     </div>
-  </header>
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:16px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="font-size:12px;color:#8D9A91;font-weight:600;">Absents</div>
+      <div style="font-size:28px;font-weight:800;margin-top:4px;color:#C8102E;" th:text="${nbAbsents ?: 0}">0</div>
+    </div>
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:16px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="font-size:12px;color:#8D9A91;font-weight:600;">Fraudes détectées</div>
+      <div style="font-size:28px;font-weight:800;margin-top:4px;color:#E0A911;" th:text="${nbFraudes ?: 0}">0</div>
+    </div>
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:16px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="font-size:12px;color:#8D9A91;font-weight:600;">Séances en cours</div>
+      <div style="font-size:28px;font-weight:800;margin-top:4px;color:#2A7AA0;" th:text="${nbSeancesEnCours ?: 0}">0</div>
+    </div>
+  </div>
 
-  <section class="mx-auto max-w-7xl px-6 py-6">
-    <div th:if="${succes}" class="mb-4 rounded border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-emerald-200" th:text="${succes}"></div>
-    <div th:if="${erreur}" class="mb-4 rounded border border-red-400/30 bg-red-500/10 px-4 py-3 text-red-200" th:text="${erreur}"></div>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start;">
 
-    <div class="grid gap-4 md:grid-cols-4">
-      <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
-        <p class="text-sm text-slate-400">Présents aujourd'hui</p>
-        <p class="mt-2 text-4xl font-bold text-emerald-300" th:text="${nbPresents ?: 0}">0</p>
-      </div>
-      <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
-        <p class="text-sm text-slate-400">Absents aujourd'hui</p>
-        <p class="mt-2 text-4xl font-bold text-amber-300" th:text="${nbAbsents ?: 0}">0</p>
-      </div>
-      <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
-        <p class="text-sm text-slate-400">Alertes fraude</p>
-        <p class="mt-2 text-4xl font-bold text-red-300" th:text="${nbFraudes ?: 0}">0</p>
-      </div>
-      <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
-        <p class="text-sm text-slate-400">Séances en cours</p>
-        <p class="mt-2 text-4xl font-bold text-cyan-300" th:text="${nbSeancesEnCours ?: 0}">0</p>
-      </div>
+    <!-- Séances du jour -->
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="padding:14px 18px;border-bottom:1px solid #F3EFE4;font-weight:700;font-size:14px;">Séances du jour</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tbody>
+          <tr th:if="${#lists.isEmpty(seancesAujourdhui)}"><td style="padding:24px;text-align:center;color:#9BA89F;">Aucune séance aujourd'hui.</td></tr>
+          <tr th:each="s : ${seancesAujourdhui}" style="border-top:1px solid #F3EFE4;">
+            <td style="padding:11px 16px;">
+              <div style="font-weight:700;color:#15241C;" th:text="${s.matiereNom ?: '—'}">Matière</div>
+              <div style="font-size:11.5px;color:#8D9A91;" th:text="${(s.classeNom ?: '—') + ' · ' + (s.heureDebut ?: '—')}">Classe · heure</div>
+            </td>
+            <td style="padding:11px 16px;color:#0F7B4F;font-weight:700;" th:text="${s.tauxPresence + '%'}">0%</td>
+            <td style="padding:11px 16px;text-align:right;">
+              <a th:href="@{/m02/seance/{id}(id=${s.id})}" style="background:#F4F1E9;border:1px solid #E4DFD1;border-radius:8px;padding:6px 13px;font-size:12.5px;font-weight:700;color:#0F7B4F;text-decoration:none;">Ouvrir</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-3">
-      <section class="lg:col-span-2 rounded-lg border border-slate-800 bg-slate-900">
-        <div class="border-b border-slate-800 px-4 py-3">
-          <h2 class="font-bold">Séances aujourd'hui</h2>
+    <!-- Alertes fraude -->
+    <div style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="padding:14px 18px;border-bottom:1px solid #F3EFE4;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#C8102E;"></span> Alertes anti-fraude
+      </div>
+      <div th:if="${#lists.isEmpty(alertes)}" style="padding:24px;text-align:center;color:#9BA89F;font-size:13px;">Aucune nouvelle alerte.</div>
+      <div th:each="a : ${alertes}" style="padding:12px 16px;border-top:1px solid #F3EFE4;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="background:#FAE5E9;color:#8E0B20;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;" th:text="${a.typeAlerte}">TYPE</span>
+          <span style="font-size:11px;color:#9BA89F;margin-left:auto;" th:text="${a.dateAlerte}">date</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-800/70 text-xs uppercase text-slate-400">
-            <tr><th class="px-4 py-3">Heure</th><th class="px-4 py-3">Classe</th><th class="px-4 py-3">Matière</th><th class="px-4 py-3">Taux</th><th class="px-4 py-3 text-right">Action</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-            <tr th:if="${#lists.isEmpty(seancesAujourdhui)}"><td colspan="5" class="px-4 py-8 text-center text-slate-400">Aucune séance aujourd'hui.</td></tr>
-            <tr th:each="s : ${seancesAujourdhui}" class="hover:bg-slate-800/50">
-              <td class="px-4 py-3" th:text="${s.heureDebut ?: '-'}">08:00</td>
-              <td class="px-4 py-3" th:text="${s.classeNom ?: '-'}">Classe</td>
-              <td class="px-4 py-3" th:text="${s.matiereNom ?: '-'}">Matière</td>
-              <td class="px-4 py-3" th:text="${s.tauxPresence + '%'}">0%</td>
-              <td class="px-4 py-3 text-right"><a class="rounded border border-slate-700 px-3 py-1.5 hover:bg-slate-800" th:href="@{/m02/seance/{id}(id=${s.id})}">Ouvrir</a></td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="rounded-lg border border-red-500/30 bg-red-950/30">
-        <div class="border-b border-red-500/30 px-4 py-3">
-          <h2 class="font-bold text-red-200">Alertes nouvelles</h2>
-        </div>
-        <div class="divide-y divide-red-500/20">
-          <article th:if="${#lists.isEmpty(alertes)}" class="p-4 text-sm text-red-100/70">Aucune alerte nouvelle.</article>
-          <article th:each="a : ${alertes}" class="p-4">
-            <p class="text-sm font-bold text-red-200" th:text="${a.typeAlerte}">TYPE</p>
-            <p class="mt-1 text-sm text-red-100/80" th:text="${a.description}">Description</p>
-            <p class="mt-2 text-xs text-red-100/60" th:text="${a.dateAlerte}">Date</p>
-          </article>
-        </div>
-      </section>
+        <div style="font-size:12.5px;color:#2A3A32;margin-top:5px;" th:text="${a.description}">Description</div>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+
+</div>
+</section>
 </body>
 </html>

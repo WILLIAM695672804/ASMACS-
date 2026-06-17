@@ -2,6 +2,7 @@ package asmacs.asmacs.m02.controller;
 
 import asmacs.asmacs.core.repository.*;
 import asmacs.asmacs.m02.service.PresenceService;
+import asmacs.asmacs.maquette.MaquetteShell;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,17 +19,20 @@ public class PresenceProfController {
 
     private final PresenceService       presenceService;
     private final EnseignantRepository  enseignantRepo;
+    private final MaquetteShell         shell;
 
     // GET /m02/prof → liste des cours du prof
     @GetMapping
     public String mesCours(Authentication auth, Model model) {
-        enseignantRepo.searchByNomOuPrenomOuMatricule(auth.getName())
-                .stream().findFirst()
+        // Résolution de l'enseignant : recherche par identité, repli sur le 1er actif (démo)
+        enseignantRepo.searchByNomOuPrenomOuMatricule(auth.getName()).stream().findFirst()
+                .or(() -> enseignantRepo.findByActifTrue().stream().findFirst())
                 .ifPresent(ens -> {
                     model.addAttribute("seances",
                             presenceService.getSeancesByEnseignant(ens.getId()));
                     model.addAttribute("enseignant", ens);
                 });
+        shell.apply(model, "teacher", "teacher/attendance");
         return "m02/prof/liste-cours";
     }
 
@@ -39,6 +43,7 @@ public class PresenceProfController {
                 presenceService.getSeanceById(seanceId));
         model.addAttribute("presences",
                 presenceService.getPresencesBySeance(seanceId));
+        shell.apply(model, "teacher", "teacher/attendance");
         return "m02/prof/scanner";
     }
 

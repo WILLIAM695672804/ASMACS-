@@ -4,6 +4,7 @@ import asmacs.asmacs.core.repository.*;
 import asmacs.asmacs.m02.dto.SeanceDTO;
 import asmacs.asmacs.m02.repository.AlerteFraudeRepository;
 import asmacs.asmacs.m02.service.PresenceService;
+import asmacs.asmacs.maquette.MaquetteShell;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -26,6 +27,7 @@ public class PresenceAdminController {
     private final MatiereRepository        matiereRepo;
     private final AlerteFraudeRepository   alerteRepo;
     private final EleveRepository          eleveRepo;
+    private final MaquetteShell            shell;
 
     // GET /m02 → Dashboard présences admin
     @GetMapping
@@ -46,6 +48,7 @@ public class PresenceAdminController {
                 alerteRepo.findByStatut("NOUVELLE"));
         model.addAttribute("absentsFrequents",
                 presenceService.getAbsentsFrequents());
+        shell.apply(model, "admin", "admin/attendance");
         return "m02/admin/dashboard";
     }
 
@@ -77,6 +80,7 @@ public class PresenceAdminController {
         model.addAttribute("enseignantId",  enseignantId);
         model.addAttribute("statut",        statut);
         model.addAttribute("date",          date != null ? date : LocalDate.now());
+        shell.apply(model, "admin", "admin/attendance");
         return "m02/admin/liste";
     }
 
@@ -85,6 +89,7 @@ public class PresenceAdminController {
     public String seanceDetail(@PathVariable Long id, Model model) {
         model.addAttribute("seance",    presenceService.getSeanceById(id));
         model.addAttribute("presences", presenceService.getPresencesBySeance(id));
+        shell.apply(model, "admin", "admin/attendance");
         return "m02/admin/detail-seance";
     }
 
@@ -145,6 +150,7 @@ public class PresenceAdminController {
     public String fraudes(Model model) {
         model.addAttribute("fraudes",  presenceService.getFraudes());
         model.addAttribute("alertes",  alerteRepo.findAllByOrderByDateAlerteDesc());
+        shell.apply(model, "admin", "admin/attendance");
         return "m02/admin/fraudes";
     }
 
@@ -154,6 +160,7 @@ public class PresenceAdminController {
         model.addAttribute("classes",  classeRepo.findAll());
         model.addAttribute("absentsFrequents",
                 presenceService.getAbsentsFrequents());
+        shell.apply(model, "admin", "admin/attendance");
         return "m02/admin/rapports";
     }
 

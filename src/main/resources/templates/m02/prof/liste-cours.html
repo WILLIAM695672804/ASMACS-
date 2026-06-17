@@ -1,41 +1,34 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mes cours - ASMACS</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-</head>
-<body class="bg-slate-50 text-slate-950">
-<main class="mx-auto max-w-6xl px-6 py-8">
-  <div class="flex justify-between gap-4">
-    <div>
-      <p class="text-xs font-semibold uppercase text-blue-700">Espace enseignant</p>
-      <h1 class="text-3xl font-bold">Mes séances</h1>
-      <p class="mt-2 text-slate-600" th:if="${enseignant != null}" th:text="${enseignant.nom + ' ' + enseignant.prenom}">Enseignant</p>
-    </div>
-    <a class="h-fit rounded border bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100" href="/dashboard">Dashboard</a>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{maquette/layout :: page(~{::section})}">
+<body>
+<section th:fragment="section">
+<div style="max-width:1160px;margin:0 auto;">
+
+  <div th:if="${enseignant != null}" style="margin-bottom:18px;color:#6B7A71;font-size:14px;">
+    Séances de <strong style="color:#15241C;" th:text="${enseignant.nom + ' ' + enseignant.prenom}">Enseignant</strong>
   </div>
 
-  <section class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <article th:if="${#lists.isEmpty(seances)}" class="rounded-lg border bg-white p-6 text-center text-slate-500 shadow-sm md:col-span-2 xl:col-span-3">Aucune séance affectée.</article>
-    <article th:each="s : ${seances}" class="rounded-lg border bg-white p-5 shadow-sm">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-xs font-semibold uppercase text-blue-700" th:text="${s.dateSeance}">Date</p>
-          <h2 class="mt-1 text-xl font-bold" th:text="${s.matiereNom ?: 'Séance'}">Matière</h2>
-          <p class="mt-1 text-sm text-slate-600" th:text="${s.classeNom ?: '-'}">Classe</p>
-        </div>
-        <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold" th:text="${s.statut}">STATUT</span>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+    <div th:if="${#lists.isEmpty(seances)}" style="grid-column:1 / 4;background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:36px;text-align:center;color:#9BA89F;font-size:14px;">
+      Aucune séance programmée.
+    </div>
+    <div th:each="s : ${seances}" style="background:#fff;border:1px solid #ECE7DA;border-radius:14px;padding:18px;box-shadow:0 8px 24px -20px rgba(20,40,30,.3);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:15px;color:#15241C;" th:text="${s.matiereNom ?: 'Séance'}">Matière</span>
+        <span th:with="bg=${s.statut == 'EN_COURS'} ? '#E7F1EB' : (${s.statut == 'PLANIFIEE'} ? '#FBF1D5' : '#E6F0F4'),fg=${s.statut == 'EN_COURS'} ? '#0B5C3B' : (${s.statut == 'PLANIFIEE'} ? '#B5870A' : '#2A7AA0')"
+              th:style="'margin-left:auto;background:' + ${bg} + ';color:' + ${fg} + ';font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;'" th:text="${s.statut}">STATUT</span>
       </div>
-      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
-        <div class="rounded bg-slate-50 p-2"><p class="font-bold text-emerald-700" th:text="${s.nbPresents}">0</p><p class="text-xs text-slate-500">Prés.</p></div>
-        <div class="rounded bg-slate-50 p-2"><p class="font-bold text-red-700" th:text="${s.nbAbsents}">0</p><p class="text-xs text-slate-500">Abs.</p></div>
-        <div class="rounded bg-slate-50 p-2"><p class="font-bold text-blue-700" th:text="${s.tauxPresence + '%'}">0%</p><p class="text-xs text-slate-500">Taux</p></div>
+      <div style="font-size:12.5px;color:#8D9A91;" th:text="${(s.classeNom ?: '—') + ' · ' + s.dateSeance}">Classe · date</div>
+      <div style="display:flex;gap:14px;margin:12px 0;">
+        <div><span style="font-size:18px;font-weight:800;color:#0F7B4F;" th:text="${s.nbPresents}">0</span><span style="font-size:11px;color:#8D9A91;"> présents</span></div>
+        <div><span style="font-size:18px;font-weight:800;color:#C8102E;" th:text="${s.nbAbsents}">0</span><span style="font-size:11px;color:#8D9A91;"> absents</span></div>
+        <div style="margin-left:auto;" class="mono" th:text="${s.tauxPresence + '%'}">0%</div>
       </div>
-      <a class="mt-4 block rounded bg-blue-700 px-4 py-2 text-center font-semibold text-white" th:href="@{/m02/prof/scanner/{id}(id=${s.id})}">Scanner / gérer</a>
-    </article>
-  </section>
-</main>
+      <a th:href="@{/m02/prof/scanner/{id}(id=${s.id})}" style="display:block;text-align:center;background:#0F7B4F;color:#fff;border-radius:9px;padding:9px;font-size:13px;font-weight:700;text-decoration:none;">Faire l'appel</a>
+    </div>
+  </div>
+
+</div>
+</section>
 </body>
 </html>
